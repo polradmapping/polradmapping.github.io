@@ -3,6 +3,8 @@
 
 
 
+
+
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Russo-Ukrainian War Map (Polrad Mapping)</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
@@ -247,7 +249,7 @@ var CC=[['Popasna','7 May 2022',48.648,38.354],['Mariupol','20 May 2022',47.0971
 var cityL=L.layerGroup(),cIc=L.icon({iconUrl:'https://raw.githubusercontent.com/polrad-ma/uawarmap/refs/heads/main/city-icon.png',iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-14]});
 CC.forEach(function(c){L.marker([c[2],c[3]],{icon:cIc,pane:'citiesPane'}).bindPopup('<b>'+c[0]+'</b><br>Captured '+c[1]).addTo(cityL)});
 function syncLayerColorInputs(){['russia','ua_territory','grayzone','ru_advances','ua_advances','infiltration','towns','forts','town_ru','town_ua','town_gray','overlap','compare_ru','compare_ua'].forEach(function(k){var e=$('color_'+k);if(e)e.value=customColors[k]||COLOR_DEFAULTS[k]})}
-function setLayerColor(k,v){if(!/^#[0-9a-f]{6}$/i.test(v))return;customColors[k]=v;saveColors();var c=CFG.filter(function(x){return x.k===k})[0];if(c){c.c=v;c.o=v;LY[k].setStyle(function(){return sty(c)});if(k==='russia'||k==='ua_territory')redrawControls();if(k==='ru_advances'||k==='ua_advances')gzSched()}if(k==='towns'&&lastTM)renderTowns(lastTM);if(k==='town_ru'||k==='town_ua'||k==='town_gray'){TC.red=customColors.town_ru;TC.blue=customColors.town_ua;TC.gray=customColors.town_gray;TMI={};if(lastTM)renderTowns(lastTM)}if(k==='overlap')overlapL.setStyle({color:v,fillColor:v});if(k==='compare_ru'||k==='compare_ua')cmpL.clearLayers();if(k==='ru_advances'||k==='ua_advances')renderAdv()}
+function setLayerColor(k,v){if(!/^#[0-9a-f]{6}$/i.test(v))return;customColors[k]=v;saveColors();var c=CFG.filter(function(x){return x.k===k})[0];if(c){c.c=v;c.o=v;LY[k].setStyle(function(){return sty(c)});if(k==='russia'||k==='ua_territory')redrawControls();if(k==='ru_advances'||k==='ua_advances')gzSched()}if(k==='towns'&&lastTM)renderTowns(lastTM);if(k==='town_ru'||k==='town_ua'||k==='town_gray'){TC.red=customColors.town_ru;TC.blue=customColors.town_ua;TC.gray=customColors.town_gray;TMI={};if(lastTM)renderTowns(lastTM)}if(k==='overlap')overlapL.setStyle({color:v,fillColor:v});if(k==='compare_ru'||k==='compare_ua'){cmpL.clearLayers();summary()}if(k==='ru_advances'||k==='ua_advances')renderAdv()}
 function buildLyr(){var h='';CFG.forEach(function(c){h+='<div class="row"><input type="checkbox" id="l_'+c.k+'"'+(vis[c.k]?' checked':'')+'><label for="l_'+c.k+'">'+esc(_('L_'+c.k))+'</label></div>'});
 h+='<div class="row"><input type="checkbox" id="l_cities"'+(map.hasLayer(cityL)?' checked':'')+'><label for="l_cities">'+_('L_cities')+'</label></div>';
 h+='<details class="color-editor"><summary>'+_('colors')+'</summary><div class="color-grid" id="layerColorGrid"></div><button type="button" id="resetLayerColors" style="width:100%;margin-top:9px">'+_('resetColors')+'</button></details>';$('lyr').innerHTML=h;
@@ -360,7 +362,7 @@ $('ad').onchange=function(){var d=this.value,i=-1,ex=false;ADV.forEach(function(
 if(ex||!d){ai=Math.max(i,0);applyAdv();return}
 var t=++tok,u='history/'+d+'.json';(SN[u]?Promise.resolve(SN[u]):fetchJ(u).then(function(x){return SN[u]=x})).then(function(x){if(t!==tok)return;ai=Math.max(i,0);renderAdv();$('ad').value=d;applySnap(x)}).catch(function(){if(t!==tok)return;ai=Math.max(i,0);applyAdv()})};
 function net(es){var r=0,u=0;es.forEach(function(i){var v=Number(i.areaChange)||0;if(i.side==='ru')r+=v;else if(i.side==='ua')u+=v});return{n:r-u,c:es.length}}
-function chip(el,r){el.className='chip '+(r.n>.005?'red':r.n<-.005?'blue':'');el.textContent=!r.c?_('noed'):Math.abs(r.n)<.005?'0.00 km²':'+'+Math.abs(r.n).toFixed(2)+' km²'}
+function chip(el,r){var col=r.n>.005?customColors.compare_ru:r.n<-.005?customColors.compare_ua:'';el.className='chip';el.style.background=col?col+'22':'';el.style.color=col||'';el.style.borderColor=col||'';el.textContent=!r.c?_('noed'):Math.abs(r.n)<.005?'0.00 km²':'+'+Math.abs(r.n).toFixed(2)+' km²'}
 function summary(){if(!ADV.length){chip($('sD'),{c:0});chip($('sM'),{c:0});return}var nd=ADV[ADV.length-1].date;if(!nd)return;var mp=nd.slice(0,7);chip($('sD'),net(ADV.filter(function(a){return a.date===nd})));chip($('sM'),net(ADV.filter(function(a){return a.date>=mp+'-01'&&a.date<=nd})));$('sU').textContent=nd.split('-').reverse().join('.')}
 function selOpts(){var ds=ADV.filter(function(a){return a.snapshot&&a.date>='2026-09-20'}).map(function(a){return a.date});if(ADV.length)ds.push(ADV[ADV.length-1].date);ds.sort();var mn=ds[0]||'',mx=ds[ds.length-1]||'';['cA','cB'].forEach(function(id){$(id).min=mn;$(id).max=mx});if(!$('cB').value&&mx)$('cB').value=mx}
 fetchJ('advances.json').then(function(l){if(!Array.isArray(l)||!l.length)return;ADV=l.filter(function(a){return !String(a.date||'').startsWith('2024-08')}).slice().sort(function(a,b){return(String(a.date||'')+'T'+String(a.time||'00:00:00')).localeCompare(String(b.date||'')+'T'+String(b.time||'00:00:00'))});ai=ADV.length-1;renderAdv();summary();selOpts();fly(ADV[ai].focus)}).catch(noop);
