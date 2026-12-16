@@ -5688,5 +5688,38 @@
       "ru": 26563.53767651907,
       "ua": 22780.586973376816
     }
+  },
+  {
+    "id": "adv-1797452022631",
+    "date": "2026-12-16",
+    "time": "21:13:42",
+    "text_en": "Ukrainian forces have recaptured Tsehelne",
+    "text_ru": "ВСУ вернули Цегельное",
+    "text": "Ukrainian forces have recaptured Tsehelne",
+    "side": "ua",
+    "advanceType": "normal",
+    "areaChange": 2.56,
+    "areaEffects": [
+      {
+        "side": "ua",
+        "value": 2.56
+      }
+    ],
+    "areaDisplay": "+2.56 km²",
+    "areaColor": "blue",
+    "focus": {
+      "south": 50.23254789683301,
+      "west": 36.868143081665046,
+      "north": 50.2671794758981,
+      "east": 36.96444511413575
+    },
+    "polygonFids": [
+      "p-1797451934280-g7jtw8hiqmj"
+    ],
+    "snapshot": "history/advances/adv-1797452022631.json",
+    "beforeAreas": {
+      "ru": 26563.53767651907,
+      "ua": 22780.586973376816
+    }
   }
 ]

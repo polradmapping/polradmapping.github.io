@@ -1520,7 +1520,7 @@
       "type": "Feature",
       "properties": {
         "name": "Tsehelne",
-        "color": "gray",
+        "color": "blue",
         "shape": "circle"
       },
       "geometry": {
