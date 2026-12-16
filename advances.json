@@ -5721,5 +5721,39 @@
       "ru": 26563.53767651907,
       "ua": 22780.586973376816
     }
+  },
+  {
+    "id": "adv-1797452805477",
+    "date": "2026-12-16",
+    "time": "21:26:45",
+    "text_en": "Dobropillia has been cleared by Ukrainian forces",
+    "text_ru": "ВСУ зачистили Доброполье",
+    "text": "Dobropillia has been cleared by Ukrainian forces",
+    "side": "ua",
+    "advanceType": "normal",
+    "areaChange": 10.41,
+    "areaEffects": [
+      {
+        "side": "ua",
+        "value": 10.41
+      }
+    ],
+    "areaDisplay": "+10.41 km²",
+    "areaColor": "blue",
+    "focus": {
+      "south": 48.431820304207065,
+      "west": 37.01585769653321,
+      "north": 48.50000011375227,
+      "east": 37.160053253173835
+    },
+    "polygonFids": [
+      "p-1797452624488-4jqvcqfm7m9",
+      "p-1797452654129-yuzsx9d8x1q"
+    ],
+    "snapshot": "history/advances/adv-1797452805477.json",
+    "beforeAreas": {
+      "ru": 26563.53767651907,
+      "ua": 22780.586973376816
+    }
   }
 ]

@@ -5,7 +5,7 @@
       "type": "Feature",
       "properties": {
         "name": "Dobropillia",
-        "color": "gray",
+        "color": "blue",
         "shape": "square"
       },
       "geometry": {
@@ -7168,6 +7168,96 @@
         "coordinates": [
           36.152057647705085,
           50.2947130902926
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Zaporizhzhia",
+        "color": "blue",
+        "shape": "star"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.15899658203126,
+          47.825142178877755
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kherson",
+        "color": "blue",
+        "shape": "star"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.61154174804688,
+          46.64283679198892
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kharkiv",
+        "color": "blue",
+        "shape": "star"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.25762939453126,
+          49.992732602767205
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Luhansk",
+        "color": "red",
+        "shape": "star"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          39.28985595703126,
+          48.56388521347092
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sumy",
+        "color": "blue",
+        "shape": "star"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.79644775390626,
+          50.910826583740146
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dnipro",
+        "color": "blue",
+        "shape": "star"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.05462646484376,
+          48.480204398955145
         ]
       }
     }
