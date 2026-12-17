@@ -444,7 +444,7 @@ function proj(b){var a=map.project(b.getNorthWest(),0),c=map.project(b.getSouthE
 async function render(bounds,W,H){
 var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d'),p=proj(bounds),k=W/p.w,z=Math.max(0,Math.min(17,Math.round(Math.log2(k)))),ts=256*k/Math.pow(2,z),jobs=[],list,got=0;
 if($('phBase').value==='google'){await gSession();if(bounds===big)await gAttr(bounds,z)}list=urls();
-list.forEach(function(u,n){for(var x=Math.floor(p.x*k/ts);x*ts<p.x*k+W;x++)for(var y=Math.floor(p.y*k/ts);y*ts<p.y*k+H;y++)jobs.push(img(u(z,x,y)).then(function(i){return{i:i,n:n,x:x*ts-p.x*k,y:y*ts-p.y*k}}))});
+list.forEach(function(u,n){for(var x=Math.floor(p.x*k/ts);x*ts<p.x*k+W;x++)for(var y=Math.floor(p.y*k/ts);y*ts<p.y*k+H;y++)(function(dx,dy,url){jobs.push(img(url).then(function(i){return{i:i,x:dx,y:dy}}))})(x*ts-p.x*k,y*ts-p.y*k,u(z,x,y))});
 g.fillStyle='#222';g.fillRect(0,0,W,H);
 (await Promise.all(jobs)).forEach(function(t){if(t.i){got++;g.drawImage(t.i,t.x,t.y,ts+.6,ts+.6)}});
 if(!got)throw Error('Map tiles did not load. Try another basemap.');
