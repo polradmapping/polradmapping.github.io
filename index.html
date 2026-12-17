@@ -398,7 +398,7 @@ applyLang();placeAdv();setTimeout(function(){map.invalidateSize()},200);loadGoog
 <div id="phView"><canvas id="phCv"></canvas>
 <div id="phCtl">
 <select id="phCol"><option value="ua_advances">Cyan (Ukrainian advance)</option><option value="ru_advances">Yellow (Russian advance)</option></select>
-<select id="phBase"><option value="hybrid">Esri Hybrid</option><option value="sat">Esri Satellite</option><option value="mt">MapTiler Hybrid</option></select>
+<select id="phBase"><option value="google">Google Hybrid</option><option value="hybrid">Esri Hybrid</option><option value="sat">Esri Satellite</option><option value="mt">MapTiler Hybrid</option></select>
 <label>Zoom box size <input type="range" id="phSize" min="20" max="70" value="44"></label>
 <label><input type="checkbox" id="phWm" checked> Watermark</label>
 <button id="phAuto">Reset positions</button><button id="phRe">Select again</button><button id="phSave" class="on">Save PNG</button><button id="phX">Close</button>
@@ -431,13 +431,19 @@ mc.addEventListener('pointerup',function(e){if(!start)return;var b=L.latLngBound
 if(step===1){if(bigEnough(b,80))setBig(b)}else if(bigEnough(b,6)){small=b;if(smallR)map.removeLayer(smallR);smallR=rect(b,true);open()}});
 
 /* ----- rendering (own canvas, so the export is sharp and not tainted) ----- */
+/* Google Hybrid uses the official Map Tiles API, which must be enabled for the GK key */
+var gS=null,gCredit='';
+async function gSession(){if(gS&&Date.now()<gS.end)return;var fail='Google Hybrid failed: enable "Map Tiles API" for your Google key (billing on, this site allowed), or pick another basemap.';
+try{var r=await fetch('https://tile.googleapis.com/v1/createSession?key='+GK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'satellite',layerTypes:['layerRoadmap'],overlay:false,language:'en-US',region:'US'})}),j=await r.json();if(!r.ok||!j.session)throw 0;gS={id:j.session,end:j.expiry*1000-60000}}catch(e){throw Error(fail)}}
+async function gAttr(b,z){try{var j=await(await fetch('https://tile.googleapis.com/tile/v1/viewport?session='+gS.id+'&key='+GK+'&zoom='+z+'&north='+b.getNorth()+'&south='+b.getSouth()+'&east='+b.getEast()+'&west='+b.getWest())).json();gCredit=j.copyright||''}catch(e){gCredit=''}}
 var imgs={};
 function img(u){return imgs[u]=imgs[u]||new Promise(function(ok){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){ok(i)};i.onerror=function(){delete imgs[u];ok(null)};i.src=u})}
-function urls(){var b=$('phBase').value;if(b==='mt')return[function(z,x,y){return'https://api.maptiler.com/maps/hybrid/256/'+z+'/'+x+'/'+y+'.jpg?key='+MT}];
+function urls(){var b=$('phBase').value;if(b==='google')return[function(z,x,y){return'https://tile.googleapis.com/v1/2dtiles/'+z+'/'+x+'/'+y+'?session='+gS.id+'&key='+GK}];if(b==='mt')return[function(z,x,y){return'https://api.maptiler.com/maps/hybrid/256/'+z+'/'+x+'/'+y+'.jpg?key='+MT}];
 var f=function(p){return function(z,x,y){return ESRI+p+'/MapServer/tile/'+z+'/'+y+'/'+x}};return b==='sat'?[f('World_Imagery')]:[f('World_Imagery'),f('Reference/World_Boundaries_and_Places')]}
 function proj(b){var a=map.project(b.getNorthWest(),0),c=map.project(b.getSouthEast(),0);return{x:a.x,y:a.y,w:c.x-a.x,h:c.y-a.y}}
 async function render(bounds,W,H){
-var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d'),p=proj(bounds),k=W/p.w,z=Math.max(0,Math.min(17,Math.round(Math.log2(k)))),ts=256*k/Math.pow(2,z),jobs=[],list=urls(),got=0;
+var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d'),p=proj(bounds),k=W/p.w,z=Math.max(0,Math.min(17,Math.round(Math.log2(k)))),ts=256*k/Math.pow(2,z),jobs=[],list,got=0;
+if($('phBase').value==='google'){await gSession();if(bounds===big)await gAttr(bounds,z)}list=urls();
 list.forEach(function(u,n){for(var x=Math.floor(p.x*k/ts);x*ts<p.x*k+W;x++)for(var y=Math.floor(p.y*k/ts);y*ts<p.y*k+H;y++)jobs.push(img(u(z,x,y)).then(function(i){return{i:i,n:n,x:x*ts-p.x*k,y:y*ts-p.y*k}}))});
 g.fillStyle='#222';g.fillRect(0,0,W,H);
 (await Promise.all(jobs)).forEach(function(t){if(t.i){got++;g.drawImage(t.i,t.x,t.y,ts+.6,ts+.6)}});
@@ -475,12 +481,12 @@ var h=half(P).concat(half(P.slice().reverse()));return h.map(function(p,i){retur
 function compose(){if(!base||!zoom)return;var cv=$('phCv'),g=cv.getContext('2d'),c=color(),lw=Math.max(3,W/420);cv.width=W;cv.height=H;g.drawImage(base,0,0);
 g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';lines(sm,ins).forEach(function(e){g.beginPath();g.moveTo(e[0][0],e[0][1]);g.lineTo(e[1][0],e[1][1]);g.stroke()});
 g.strokeRect(sm.x,sm.y,sm.w,sm.h);g.drawImage(zoom,ins.x,ins.y,ins.w,ins.h);g.strokeRect(ins.x,ins.y,ins.w,ins.h);
-var f=Math.round(W/110);g.font=f+'px Inter,Arial,sans-serif';var at=$('phBase').value==='mt'?'© MapTiler © OpenStreetMap':'Imagery © Esri';outline(g,at,W-g.measureText(at).width-8,H-8,'#fff',3);
+var f=Math.round(W/110);g.font=f+'px Inter,Arial,sans-serif';var at=$('phBase').value==='google'?'Google · '+(gCredit||'Imagery © Google'):$('phBase').value==='mt'?'© MapTiler © OpenStreetMap':'Imagery © Esri';outline(g,at,W-g.measureText(at).width-8,H-8,'#fff',3);
 if($('phWm').checked){g.font='700 '+wm.f+'px Inter,Arial,sans-serif';WM.forEach(function(t,i){outline(g,t,wm.x,wm.y+wm.f*(1+i*1.2),c,wm.f/6)})}}
 async function refresh(all){var id=++seq;$('phMsg').textContent='Rendering…';$('phSave').disabled=true;
 try{var b=all?await render(big,W,H):base;insSize();var z=await render(small,ins.w,ins.h);if(id!==seq)return;base=b;zoom=z;clamp(ins);compose();$('phSave').disabled=false;$('phMsg').textContent='Drag the zoom box or the watermark to move them.'}
-catch(e){if(id===seq)$('phMsg').textContent=e.message}}
-async function open(){step=0;map.dragging.enable();mc.classList.remove('drawing');$('phBar').style.display='none';$('phView').style.display='flex';base=zoom=null;$('phCv').width=0;
+catch(e){if(id===seq){base=zoom=null;$('phCv').width=0;$('phMsg').textContent=e.message}}}
+async function open(){step=0;$('phBase').value=curK==='google'?'google':curK==='maptiler'?'mt':curK==='esriSat'?'sat':'hybrid';map.dragging.enable();mc.classList.remove('drawing');$('phBar').style.display='none';$('phView').style.display='flex';base=zoom=null;$('phCv').width=0;
 var p=proj(big),a=p.w/p.h;W=a>=1?1920:Math.round(1920*a);H=a>=1?Math.round(1920/a):1920;var q=proj(small),k=W/p.w;sm={x:(q.x-p.x)*k,y:(q.y-p.y)*k,w:q.w*k,h:q.h*k};
 if(document.fonts)await document.fonts.load('700 30px Inter').catch(noop);insSize();wmSize();auto();refresh(true)}
 $('phCol').onchange=function(){if(smallR)smallR.setStyle({color:color()});compose()};
