@@ -1,10 +1,3 @@
-
-
-
-
-
-
-
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Russo-Ukrainian War Map (Polrad Mapping)</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
@@ -390,7 +383,116 @@ o.innerHTML='<b>'+_('cDiff')+' '+A+' '+_('and')+' '+B+'</b><br><span class="cmpU
 function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=_(e.dataset.i)});$('q').placeholder=_('ph');lgb.textContent=lang.toUpperCase();
 buildLyr();renderAdv();summary();selOpts();wxLegend();rDraw();if(!wxK)$('wU').textContent=_('off')}
 applyLang();placeAdv();setTimeout(function(){map.invalidateSize()},200);loadGoogle().then(function(){if(gBad){showGm();return}if(!userBase)useBase('google')}).catch(function(){if(!userBase)showGm()});
-</script></body></html>
+</script><!-- ========== hidden post helper: type !polrad in the search bar ========== -->
+<style>
+#phBtn{display:none;margin:6px auto 0;background:var(--ac);color:#fff;border-color:var(--ac);border-radius:20px;box-shadow:0 4px 14px #0007}
+#phBar{display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:2000;background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:10px;width:max-content;max-width:calc(100vw - 16px);box-shadow:0 6px 24px #0009;text-align:center}
+#phBar div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#phView{display:none;position:fixed;inset:0;z-index:2500;background:#000d;flex-direction:column;align-items:center;gap:10px;padding:12px;overflow:auto}
+#phCv{max-width:100%;max-height:calc(100dvh - 170px);touch-action:none;cursor:move}
+#phCtl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:10px}
+#phCtl select{width:auto}
+#phMsg{color:#fff;font-size:12px;text-align:center}
+</style>
+<div id="phBar"><b id="phTxt"></b><div><button id="phMove">Move map</button><button id="phAll">Use current view</button><button id="phStop">Cancel</button></div></div>
+<div id="phView"><canvas id="phCv"></canvas>
+<div id="phCtl">
+<select id="phCol"><option value="ua_advances">Cyan (Ukrainian advance)</option><option value="ru_advances">Yellow (Russian advance)</option></select>
+<select id="phBase"><option value="hybrid">Esri Hybrid</option><option value="sat">Esri Satellite</option><option value="mt">MapTiler Hybrid</option></select>
+<label>Zoom box size <input type="range" id="phSize" min="20" max="70" value="44"></label>
+<label><input type="checkbox" id="phWm" checked> Watermark</label>
+<button id="phAuto">Reset positions</button><button id="phRe">Select again</button><button id="phSave" class="on">Save PNG</button><button id="phX">Close</button>
+</div><div id="phMsg"></div></div>
+<script>
+(function(){
+var btn=document.createElement('button');btn.id='phBtn';btn.textContent='Post helper';$('sb').appendChild(btn);
+$('q').addEventListener('input',function(){if(this.value.trim().toLowerCase()==='!polrad'){this.value='';btn.style.display='flex'}});
 
+/* ----- step 1 and 2: pick the two rectangles ----- */
+var step=0,drawing=true,start=null,big=null,small=null,bigR=null,smallR=null;
+function color(){return customColors[$('phCol').value]}
+function clearRects(){[bigR,smallR].forEach(function(r){if(r)map.removeLayer(r)});bigR=smallR=big=small=start=null}
+function drag(on){drawing=on;$('phMove').classList.toggle('on',!on);on?map.dragging.disable():map.dragging.enable();mc.classList.toggle('drawing',on)}
+function text(){$('phTxt').textContent=step===1?'1. Drag the BIG rectangle (the whole picture)':'2. Drag the SMALL rectangle (the area to zoom in on)';$('phAll').style.display=step===1?'':'none'}
+function begin(){if(mode&&mode!=='post')setMode(mode);mode='post';clearRects();map.closePopup();$('phView').style.display='none';$('phBar').style.display='block';step=1;text();drag(true)}
+function stop(keepMode){step=0;start=null;clearRects();$('phBar').style.display=$('phView').style.display='none';map.dragging.enable();mc.classList.remove('drawing');if(!keepMode&&mode==='post')mode=null}
+btn.onclick=$('phRe').onclick=begin;$('phStop').onclick=$('phX').onclick=function(){stop()};
+$('phMove').onclick=function(){drag(!drawing)};
+['bRul','bDrw'].forEach(function(id){$(id).addEventListener('click',function(){if(step||$('phView').style.display==='flex'){stop(true);updDrag()}})});
+function rect(b,isSmall){return L.rectangle(b,{pane:'markersPane',interactive:false,fill:false,weight:isSmall?3:2,color:isSmall?color():'#ffffff',dashArray:isSmall?null:'8 6'}).addTo(map)}
+function setBig(b){big=b;if(bigR)map.removeLayer(bigR);bigR=rect(b);step=2;text();drag(true)}
+$('phAll').onclick=function(){setBig(map.getBounds().pad(-.02))};
+function at(e){var p=map.mouseEventToLatLng(e);if(step===2)p=L.latLng(Math.max(big.getSouth(),Math.min(big.getNorth(),p.lat)),Math.max(big.getWest(),Math.min(big.getEast(),p.lng)));return p}
+function bigEnough(b,n){var a=map.latLngToContainerPoint(b.getNorthWest()),c=map.latLngToContainerPoint(b.getSouthEast());return c.x-a.x>n&&c.y-a.y>n}
+mc.addEventListener('pointerdown',function(e){if(!step||!drawing||mode!=='post'||!e.isPrimary||e.button>0||e.target.closest('.leaflet-control'))return;e.preventDefault();mc.setPointerCapture(e.pointerId);start=at(e)});
+mc.addEventListener('pointermove',function(e){if(!start)return;var b=L.latLngBounds(start,at(e));if(step===1){if(bigR)bigR.setBounds(b);else bigR=rect(b)}else{if(smallR)smallR.setBounds(b);else smallR=rect(b,true)}});
+mc.addEventListener('pointercancel',function(){start=null});
+mc.addEventListener('pointerup',function(e){if(!start)return;var b=L.latLngBounds(start,at(e));start=null;
+if(step===1){if(bigEnough(b,80))setBig(b)}else if(bigEnough(b,6)){small=b;if(smallR)map.removeLayer(smallR);smallR=rect(b,true);open()}});
 
+/* ----- rendering (own canvas, so the export is sharp and not tainted) ----- */
+var imgs={};
+function img(u){return imgs[u]=imgs[u]||new Promise(function(ok){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){ok(i)};i.onerror=function(){delete imgs[u];ok(null)};i.src=u})}
+function urls(){var b=$('phBase').value;if(b==='mt')return[function(z,x,y){return'https://api.maptiler.com/maps/hybrid/256/'+z+'/'+x+'/'+y+'.jpg?key='+MT}];
+var f=function(p){return function(z,x,y){return ESRI+p+'/MapServer/tile/'+z+'/'+y+'/'+x}};return b==='sat'?[f('World_Imagery')]:[f('World_Imagery'),f('Reference/World_Boundaries_and_Places')]}
+function proj(b){var a=map.project(b.getNorthWest(),0),c=map.project(b.getSouthEast(),0);return{x:a.x,y:a.y,w:c.x-a.x,h:c.y-a.y}}
+async function render(bounds,W,H){
+var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d'),p=proj(bounds),k=W/p.w,z=Math.max(0,Math.min(17,Math.round(Math.log2(k)))),ts=256*k/Math.pow(2,z),jobs=[],list=urls(),got=0;
+list.forEach(function(u,n){for(var x=Math.floor(p.x*k/ts);x*ts<p.x*k+W;x++)for(var y=Math.floor(p.y*k/ts);y*ts<p.y*k+H;y++)jobs.push(img(u(z,x,y)).then(function(i){return{i:i,n:n,x:x*ts-p.x*k,y:y*ts-p.y*k}}))});
+g.fillStyle='#222';g.fillRect(0,0,W,H);
+(await Promise.all(jobs)).forEach(function(t){if(t.i){got++;g.drawImage(t.i,t.x,t.y,ts+.6,ts+.6)}});
+if(!got)throw Error('Map tiles did not load. Try another basemap.');
+if(VX.dim){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,W,H)}
+var s=Math.max(1,Math.max(W,H)/1100),pt=function(ll){var q=map.project(ll,0);return[(q.x-p.x)*k,(q.y-p.y)*k]},marks=[];
+function walk(l,al){if(!l)return;if(l.eachLayer){l.eachLayer(function(c){walk(c,al)});return}var o=l.options;
+if(l instanceof L.CircleMarker){var c=pt(l.getLatLng());g.beginPath();g.arc(c[0],c[1],o.radius*s,0,7);paint(o,al);return}
+if(l instanceof L.Marker){if(o.icon&&o.icon.options.iconUrl)marks.push(l);return}
+if(!l.getLatLngs)return;g.beginPath();var closed=l instanceof L.Polygon;(function ring(a){if(!a.length)return;if(a[0].lat===undefined){a.forEach(ring);return}a.forEach(function(ll,i){var q=pt(ll);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});if(closed)g.closePath()})(l.getLatLngs());paint(o,al)}
+function paint(o,al){if(o.fill){g.globalAlpha=al*(o.fillOpacity!=null?o.fillOpacity:.2);g.fillStyle=o.fillColor||o.color;g.fill('evenodd')}
+if(o.stroke!==false&&o.weight){g.globalAlpha=al*(o.opacity!=null?o.opacity:1);g.strokeStyle=o.color;g.lineWidth=o.weight*s;g.lineJoin=g.lineCap='round';g.setLineDash(o.dashArray?String(o.dashArray).split(/[ ,]+/).map(function(v){return v*s}):[]);g.stroke();g.setLineDash([])}g.globalAlpha=1}
+var show=function(l,al){if(map.hasLayer(l))walk(l,al)};
+['russia','ua_territory'].forEach(function(n){show(LY[n],gOp)});show(overlapL,gOp);
+['grayzone','ru_advances','ua_advances','infiltration','towns','forts'].forEach(function(n){show(LY[n],gOp)});
+if($('cF').checked&&fireL)show(fireL,1);show(cityL,1);show(cmpL,1);show(userD,1);
+for(var m of marks){var io=m.options.icon.options,im=await img(io.iconUrl),q=pt(m.getLatLng());if(im)g.drawImage(im,q[0]-io.iconAnchor[0]*s,q[1]-io.iconAnchor[1]*s,io.iconSize[0]*s,io.iconSize[1]*s)}
+if(map.hasLayer(TM)&&lastTM)(lastTM.features||[]).forEach(function(f){if(!f.geometry||f.geometry.type!=='Point')return;var pr=f.properties||{},x=f.geometry.coordinates,q=pt(L.latLng(x[1],x[0])),r=7*s;
+g.beginPath();if(pr.shape==='square')g.rect(q[0]-r,q[1]-r,r*2,r*2);else if(pr.shape==='star'){for(var i=0;i<10;i++){var a=i*Math.PI/5-Math.PI/2,d=i%2?r*.6:r*1.4;g.lineTo(q[0]+d*Math.cos(a),q[1]+d*Math.sin(a))}g.closePath()}else g.arc(q[0],q[1],r,0,7);
+g.fillStyle=TC[pr.color]||TC.gray;g.fill();g.strokeStyle='#fff';g.lineWidth=1.6*s;g.stroke();
+if(VX.tnm&&pr.name){g.font='700 '+11*s+'px Inter,Arial,sans-serif';outline(g,pr.name,q[0]+r*1.7,q[1]+4*s,'#fff',3*s)}});
+return cv}
+function outline(g,t,x,y,c,w){g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=w;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
 
+/* ----- composing the picture ----- */
+var W,H,base=null,zoom=null,sm,ins={},wm={},seq=0,WM=['@polrad_mapping_ on X','t.me/polrad_mapping on Telegram'];
+function insSize(){var p=proj(small),a=p.w/p.h,w=W*$('phSize').value/100,h=w/a;if(h>H*.82){h=H*.82;w=h*a}ins.w=Math.round(w);ins.h=Math.round(h)}
+function clamp(o){o.x=Math.max(8,Math.min(W-o.w-8,o.x));o.y=Math.max(8,Math.min(H-o.h-8,o.y))}
+function wmSize(){var g=$('phCv').getContext('2d'),f=Math.round(Math.max(18,Math.min(W/34,H/18)));g.font='700 '+f+'px Inter,Arial,sans-serif';wm.f=f;wm.w=Math.max(g.measureText(WM[0]).width,g.measureText(WM[1]).width);wm.h=f*2.4}
+function auto(){var m=W*.025,left=sm.x+sm.w/2>W/2,top=sm.y+sm.h/2>H/2;ins.x=left?m:W-ins.w-m;ins.y=top?m:H-ins.h-m;clamp(ins);wm.x=left&&top?W-wm.w-m:m;wm.y=m;clamp(wm)}
+/* the two scale lines = outer edges of the hull around both rectangles */
+function lines(a,b){var P=[];[a,b].forEach(function(r,n){[[0,0],[1,0],[1,1],[0,1]].forEach(function(c){P.push([r.x+c[0]*r.w,r.y+c[1]*r.h,n])})});P.sort(function(p,q){return p[0]-q[0]||p[1]-q[1]});
+function half(a){var h=[];a.forEach(function(p){while(h.length>1){var o=h[h.length-2],m=h[h.length-1];if((m[0]-o[0])*(p[1]-o[1])-(m[1]-o[1])*(p[0]-o[0])>0)break;h.pop()}h.push(p)});h.pop();return h}
+var h=half(P).concat(half(P.slice().reverse()));return h.map(function(p,i){return[p,h[(i+1)%h.length]]}).filter(function(e){return e[0][2]!==e[1][2]})}
+function compose(){if(!base||!zoom)return;var cv=$('phCv'),g=cv.getContext('2d'),c=color(),lw=Math.max(3,W/420);cv.width=W;cv.height=H;g.drawImage(base,0,0);
+g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';lines(sm,ins).forEach(function(e){g.beginPath();g.moveTo(e[0][0],e[0][1]);g.lineTo(e[1][0],e[1][1]);g.stroke()});
+g.strokeRect(sm.x,sm.y,sm.w,sm.h);g.drawImage(zoom,ins.x,ins.y,ins.w,ins.h);g.strokeRect(ins.x,ins.y,ins.w,ins.h);
+var f=Math.round(W/110);g.font=f+'px Inter,Arial,sans-serif';var at=$('phBase').value==='mt'?'© MapTiler © OpenStreetMap':'Imagery © Esri';outline(g,at,W-g.measureText(at).width-8,H-8,'#fff',3);
+if($('phWm').checked){g.font='700 '+wm.f+'px Inter,Arial,sans-serif';WM.forEach(function(t,i){outline(g,t,wm.x,wm.y+wm.f*(1+i*1.2),c,wm.f/6)})}}
+async function refresh(all){var id=++seq;$('phMsg').textContent='Rendering…';$('phSave').disabled=true;
+try{var b=all?await render(big,W,H):base;insSize();var z=await render(small,ins.w,ins.h);if(id!==seq)return;base=b;zoom=z;clamp(ins);compose();$('phSave').disabled=false;$('phMsg').textContent='Drag the zoom box or the watermark to move them.'}
+catch(e){if(id===seq)$('phMsg').textContent=e.message}}
+async function open(){step=0;map.dragging.enable();mc.classList.remove('drawing');$('phBar').style.display='none';$('phView').style.display='flex';base=zoom=null;$('phCv').width=0;
+var p=proj(big),a=p.w/p.h;W=a>=1?1920:Math.round(1920*a);H=a>=1?Math.round(1920/a):1920;var q=proj(small),k=W/p.w;sm={x:(q.x-p.x)*k,y:(q.y-p.y)*k,w:q.w*k,h:q.h*k};
+if(document.fonts)await document.fonts.load('700 30px Inter').catch(noop);insSize();wmSize();auto();refresh(true)}
+$('phCol').onchange=function(){if(smallR)smallR.setStyle({color:color()});compose()};
+$('phBase').onchange=function(){refresh(true)};$('phWm').onchange=compose;
+$('phSize').oninput=function(){if(!zoom)return;insSize();clamp(ins);compose()};$('phSize').onchange=function(){refresh(false)};
+$('phAuto').onclick=function(){auto();compose()};
+var held=null,cv=$('phCv');
+function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+cv.onpointerdown=function(e){var p=pos(e),hit=function(o){return p[0]>=o.x&&p[0]<=o.x+o.w&&p[1]>=o.y&&p[1]<=o.y+o.h},o=$('phWm').checked&&hit(wm)?wm:hit(ins)?ins:null;if(!o)return;held={o:o,x:p[0]-o.x,y:p[1]-o.y};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=function(e){if(!held)return;var p=pos(e);held.o.x=p[0]-held.x;held.o.y=p[1]-held.y;clamp(held.o);compose()};
+cv.onpointerup=cv.onpointercancel=function(){held=null};
+$('phSave').onclick=function(){cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='polrad-post-'+Date.now()+'.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)},'image/png')};
+})();
+</script>
+</body></html>
