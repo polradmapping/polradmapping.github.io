@@ -138,7 +138,7 @@ var cur=null,curK=null,bmC={},gP=null,gBad=false;
 function useBase(k){if(cur)map.removeLayer(cur);bmC[k]=bmC[k]||BM[k][1]();cur=bmC[k];map.addLayer(cur);curK=k;$('lblBox').style.display=k==='esriHybrid'?'block':'none';document.querySelectorAll('#bmenu button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)})}
 function showGm(){$('gm').style.display='flex'}
 function loadGoogle(){if(window.google&&google.maps&&L.gridLayer.googleMutant)return Promise.resolve();if(gP)return gP;
-gP=new Promise(function(ok,no){window.gm_authFailure=function(){gBad=true;showGm()};var t=setTimeout(function(){gP=null;no()},10000);
+gP=new Promise(function(ok,no){window.gm_authFailure=function(){gBad=true;if(curK==='google')useBase('esriHybrid');showGm()};var t=setTimeout(function(){gP=null;no()},10000);
 loadScript('https://maps.googleapis.com/maps/api/js?key='+GK+'&language=en&region=US').then(function(){return loadScript('https://unpkg.com/leaflet.gridlayer.googlemutant@0.16.0/dist/Leaflet.GoogleMutant.js')}).then(function(){clearTimeout(t);ok()}).catch(function(){clearTimeout(t);gP=null;no()})});return gP}
 var userBase=false;function setBase(k){userBase=true;if(k!=='google'){useBase(k);return}if(gBad){showGm();return}loadGoogle().then(function(){if(gBad)return;useBase('google')}).catch(showGm)}
 $('gmY').onclick=function(){$('gm').style.display='none';useBase('maptiler')};$('gmN').onclick=function(){$('gm').style.display='none'};
@@ -382,7 +382,7 @@ o.innerHTML='<b>'+_('cDiff')+' '+A+' '+_('and')+' '+B+'</b><br><span class="cmpU
 /* ---------- language ---------- */
 function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=_(e.dataset.i)});$('q').placeholder=_('ph');lgb.textContent=lang.toUpperCase();
 buildLyr();renderAdv();summary();selOpts();wxLegend();rDraw();if(!wxK)$('wU').textContent=_('off')}
-applyLang();placeAdv();setTimeout(function(){map.invalidateSize()},200);loadGoogle().then(function(){if(gBad){showGm();return}if(!userBase)useBase('google')}).catch(function(){if(!userBase)showGm()});
+applyLang();placeAdv();setTimeout(function(){map.invalidateSize()},200);useBase('esriHybrid');/* shown until Google is ready, or if it fails */loadGoogle().then(function(){if(gBad){showGm();return}if(!userBase)useBase('google')}).catch(function(){if(!userBase)showGm()});
 </script><!-- ========== hidden post helper: type !polrad in the search bar ========== -->
 <style>
 #phBtn{display:none;margin:6px auto 0;background:var(--ac);color:#fff;border-color:var(--ac);border-radius:20px;box-shadow:0 4px 14px #0007}
