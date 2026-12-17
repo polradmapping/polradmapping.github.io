@@ -965,7 +965,7 @@
       "type": "Feature",
       "properties": {
         "name": "Dibrova",
-        "color": "gray",
+        "color": "red",
         "shape": "circle"
       },
       "geometry": {
@@ -980,7 +980,7 @@
       "type": "Feature",
       "properties": {
         "name": "Lypivka",
-        "color": "gray",
+        "color": "red",
         "shape": "circle"
       },
       "geometry": {
@@ -1010,7 +1010,7 @@
       "type": "Feature",
       "properties": {
         "name": "Rai-Oleksandrivka",
-        "color": "gray",
+        "color": "red",
         "shape": "circle"
       },
       "geometry": {
@@ -1025,7 +1025,7 @@
       "type": "Feature",
       "properties": {
         "name": "Kalenyky",
-        "color": "gray",
+        "color": "red",
         "shape": "circle"
       },
       "geometry": {
@@ -2810,7 +2810,7 @@
       "type": "Feature",
       "properties": {
         "name": "Fedorivka Druha",
-        "color": "gray",
+        "color": "red",
         "shape": "circle"
       },
       "geometry": {

@@ -5755,5 +5755,38 @@
       "ru": 26563.53767651907,
       "ua": 22780.586973376816
     }
+  },
+  {
+    "id": "adv-1797539253908",
+    "date": "2026-12-17",
+    "time": "21:27:33",
+    "text_en": "Over the last weeks Russian forces have restored control over some previously lost positions on the Slovyansk direction",
+    "text_ru": "За последние недели ВС РФ еосстановили контроль над рядом позиций на Славянском направлении",
+    "text": "Over the last weeks Russian forces have restored control over some previously lost positions on the Slovyansk direction",
+    "side": "ru",
+    "advanceType": "normal",
+    "areaChange": 47.27,
+    "areaEffects": [
+      {
+        "side": "ru",
+        "value": 47.27
+      }
+    ],
+    "areaDisplay": "+47.27 km²",
+    "areaColor": "red",
+    "focus": {
+      "south": 48.74554963111785,
+      "west": 37.71640777587891,
+      "north": 48.87171565817035,
+      "east": 37.96634674072266
+    },
+    "polygonFids": [
+      "p-1797539110587-nsutbv5r5ll"
+    ],
+    "snapshot": "history/advances/adv-1797539253908.json",
+    "beforeAreas": {
+      "ru": 26577.445755873363,
+      "ua": 22780.586973376816
+    }
   }
 ]
