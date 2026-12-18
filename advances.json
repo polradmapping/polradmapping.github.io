@@ -5788,5 +5788,38 @@
       "ru": 26577.445755873363,
       "ua": 22780.586973376816
     }
+  },
+  {
+    "id": "adv-1797613526018",
+    "date": "2026-12-18",
+    "time": "18:05:26",
+    "text_en": "Back-and-forth on the Stepnohirsk direction",
+    "text_ru": "Продвижение в районе Степногорска",
+    "text": "Back-and-forth on the Stepnohirsk direction",
+    "side": "ru",
+    "advanceType": "normal",
+    "areaChange": 2.95,
+    "areaEffects": [
+      {
+        "side": "ru",
+        "value": 2.95
+      }
+    ],
+    "areaDisplay": "+2.95 km²",
+    "areaColor": "red",
+    "focus": {
+      "south": 47.54107782021374,
+      "west": 35.31297683715821,
+      "north": 47.57038776310473,
+      "east": 35.38593292236329
+    },
+    "polygonFids": [
+      "p-1797613400845-z4f9t2tkvye"
+    ],
+    "snapshot": "history/advances/adv-1797613526018.json",
+    "beforeAreas": {
+      "ru": 26577.445755873363,
+      "ua": 22780.586973376816
+    }
   }
 ]

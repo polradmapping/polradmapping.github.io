@@ -50,7 +50,7 @@
       "type": "Feature",
       "properties": {
         "name": "Orikhiv",
-        "color": "blue",
+        "color": "gray",
         "shape": "square"
       },
       "geometry": {
@@ -1055,7 +1055,7 @@
       "type": "Feature",
       "properties": {
         "name": "Kamianske",
-        "color": "gray",
+        "color": "red",
         "shape": "circle"
       },
       "geometry": {
@@ -1903,21 +1903,6 @@
         "coordinates": [
           37.458443641662605,
           50.27315924383353
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "name": "Kupyne",
-        "color": "blue",
-        "shape": "circle"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          37.47299194335938,
-          50.24819285191346
         ]
       }
     },
