@@ -153,7 +153,9 @@ var thb=tbtn('','Theme',function(){var l=document.documentElement.dataset.theme=
 function thI(){thb.innerHTML=ic(document.documentElement.dataset.theme==='light'?I.moon:I.sun)}thI();
 var lgb=tbtn('','Language',function(){lang=lang==='en'?'ru':'en';store.set('polradLang_v1',lang);applyLang()});
 tbtn(ic(I.ch),'Crosshair',function(){$('cCh').checked=!$('cCh').checked;$('cCh').onchange()});
-tbtn(ic(I.cam),'Screenshot',function(){shot()});
+var sw=document.createElement('div');sw.style.position='relative';var smn=document.createElement('div');smn.style.cssText='display:none;position:absolute;right:42px;top:0;width:130px;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--bd);border-radius:8px;padding:4px';
+[['Copy picture',true],['Save PNG',false]].forEach(function(o){var b=document.createElement('button');b.textContent=o[0];b.onclick=function(){smn.style.display='none';shot(o[1])};smn.appendChild(b)});
+var sbt=document.createElement('button');sbt.className='tbtn';sbt.innerHTML=ic(I.cam);sbt.title='Screenshot';sbt.onclick=function(){smn.style.display=smn.style.display==='flex'?'none':'flex'};sw.appendChild(smn);sw.appendChild(sbt);$('tr').appendChild(sw);document.addEventListener('click',function(e){if(!sw.contains(e.target))smn.style.display='none'});
 
 var dvb=tbtn('','Phone / desktop layout',function(){document.documentElement.dataset.device=mob()?'desktop':'mobile';store.set('polradDevice_v1',document.documentElement.dataset.device);dvI();placeAdv();setTimeout(function(){map.invalidateSize()},80)});
 function dvI(){dvb.innerHTML=ic(mob()?I.dk:I.ph)}dvI();
@@ -338,8 +340,11 @@ function go(a,b,t){map.setView([a,b],Math.max(map.getZoom(),11));clearSm();var d
 $('q').onkeydown=function(e){if(e.key!=='Enter')return;var v=this.value.trim(),m=v.match(/^(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)$/);if(m)return go(+m[1],+m[2],v);
 if(v.length>2)fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language='+lang+'&q='+encodeURIComponent(v)).then(function(r){return r.json()}).then(function(r){if(r[0])go(+r[0].lat,+r[0].lon,r[0].display_name.split(',')[0])}).catch(noop)};
 /* ---------- screenshot ---------- */
-function shot(){loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js').then(function(){document.body.classList.add('shot');return html2canvas($('mapWrap'),{useCORS:true,backgroundColor:null,logging:false})}).then(function(c){var x=c.getContext('2d');x.font='700 22px sans-serif';x.fillStyle='#fff';x.shadowColor='#000';x.shadowBlur=6;if(VX.stamp&&ADV[ai]&&ADV[ai].date){x.font='700 18px sans-serif';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.65)';x.lineWidth=3;x.strokeText(ADV[ai].date.split('-').reverse().join('.'),16,30);x.fillText(ADV[ai].date.split('-').reverse().join('.'),16,30)}
-var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='polrad-map-'+Date.now()+'.png';a.click()}).catch(function(){alert('Screenshot failed')}).then(function(){document.body.classList.remove('shot')})}
+function output(blobP,copy,name){if(copy){if(!window.ClipboardItem||!navigator.clipboard)return Promise.reject(new Error('This browser or address cannot copy pictures (use https). Use Save instead.'));return navigator.clipboard.write([new ClipboardItem({'image/png':blobP})])}
+return blobP.then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)})}
+function shot(copy){var blobP=loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js').then(function(){document.body.classList.add('shot');return html2canvas($('mapWrap'),{useCORS:true,backgroundColor:null,logging:false})}).then(function(c){var x=c.getContext('2d');x.font='700 22px sans-serif';x.fillStyle='#fff';x.shadowColor='#000';x.shadowBlur=6;if(VX.stamp&&ADV[ai]&&ADV[ai].date){x.font='700 18px sans-serif';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.65)';x.lineWidth=3;x.strokeText(ADV[ai].date.split('-').reverse().join('.'),16,30);x.fillText(ADV[ai].date.split('-').reverse().join('.'),16,30)}
+return new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error('Screenshot failed'))},'image/png')})}).finally(function(){document.body.classList.remove('shot')});
+output(blobP,copy,'polrad-map-'+Date.now()+'.png').catch(function(e){alert(e&&e.message||'Screenshot failed')})}
 /* 3D view removed by request. The map now uses the stable Leaflet 2D renderer only. */
 /* ---------- advances ---------- */
 var ADV=[],ai=-1,lock=store.get('polradAdvanceLocked_v1')==='1',tok=0,SN={};
@@ -389,7 +394,7 @@ applyLang();placeAdv();setTimeout(function(){map.invalidateSize()},200);useBase(
 #phBar{display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:2000;background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:10px;width:max-content;max-width:calc(100vw - 16px);box-shadow:0 6px 24px #0009;text-align:center}
 #phBar div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 #phView{display:none;position:fixed;inset:0;z-index:2500;background:#000d;flex-direction:column;align-items:center;gap:10px;padding:12px;overflow:auto}
-#phCv{max-width:100%;max-height:calc(100dvh - 170px);touch-action:none;cursor:move}
+#phCv{flex-shrink:0;max-width:100%;max-height:calc(100dvh - 210px);touch-action:none;cursor:move}
 #phCtl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:10px}
 #phCtl select{width:auto}
 #phMsg{color:#fff;font-size:12px;text-align:center}
@@ -401,7 +406,9 @@ applyLang();placeAdv();setTimeout(function(){map.invalidateSize()},200);useBase(
 <select id="phBase"><option value="google">Google Hybrid</option><option value="hybrid">Esri Hybrid</option><option value="sat">Esri Satellite</option><option value="mt">MapTiler Hybrid</option></select>
 <label>Zoom box size <input type="range" id="phSize" min="20" max="70" value="44"></label>
 <label><input type="checkbox" id="phWm" checked> Watermark</label>
-<button id="phAuto">Reset positions</button><button id="phRe">Select again</button><button id="phSave" class="on">Save PNG</button><button id="phX">Close</button>
+<label><input type="checkbox" id="phMid" checked> Centre watermark</label>
+<button data-f="ua">Place UA flag</button><button data-f="ru">Place RU flag</button><button data-f="x">Remove flag</button>
+<button id="phAuto">Reset positions</button><button id="phRe">Select again</button><button id="phCopy" class="on">Copy picture</button><button id="phSave" class="on">Save PNG</button><button id="phX">Close</button>
 </div><div id="phMsg"></div></div>
 <script>
 (function(){
@@ -469,6 +476,14 @@ return cv}
 function outline(g,t,x,y,c,w){g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=w;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
 
 /* ----- composing the picture ----- */
+var flags=[],tool=null,flagImg={};
+['ua','ru'].forEach(function(k){img('data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="84" viewBox="0 0 32 21">'+FS[k]+'</svg>')).then(function(i){flagImg[k]=i})});
+/* flags placed in the zoom box are stored relative to it, so they move and resize with it */
+function fbox(f){var w=W/36,h=w*21/32,x=f.z?ins.x+f.x*ins.w:f.x,y=f.z?ins.y+f.y*ins.h:f.y;return{x:x-w/2,y:y-h,w:w,h:h}}
+function fset(f,x,y){f.z=x>=ins.x&&x<=ins.x+ins.w&&y>=ins.y&&y<=ins.y+ins.h;f.x=f.z?(x-ins.x)/ins.w:x;f.y=f.z?(y-ins.y)/ins.h:y}
+function setTool(t){tool=t;document.querySelectorAll('#phCtl [data-f]').forEach(function(b){b.classList.toggle('on',b.dataset.f===t)})}
+document.querySelectorAll('#phCtl [data-f]').forEach(function(b){b.onclick=function(){setTool(tool===b.dataset.f?null:b.dataset.f)}});
+function midMark(g){var f=W*.06;g.save();g.translate(W/2,H/2);g.rotate(-Math.PI/12);g.font='500 '+f+'px Inter,Arial,sans-serif';if('letterSpacing' in g)g.letterSpacing=f*.15+'px';var t='POLRAD MAPPING',w=g.measureText(t).width;if(w>W*.92)g.scale(W*.92/w,W*.92/w);g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.4;g.lineWidth=Math.max(1,W/900);g.strokeStyle='rgba(255,255,255,.6)';g.strokeText(t,0,0);g.fillStyle='rgba(0,0,0,.45)';g.fillText(t,0,0);g.restore()}
 var W,H,base=null,zoom=null,sm,ins={},wm={},seq=0,WM=['@polrad_mapping_ on X','t.me/polrad_mapping on Telegram'];
 function insSize(){var p=proj(small),a=p.w/p.h,w=W*$('phSize').value/100,h=w/a;if(h>H*.82){h=H*.82;w=h*a}ins.w=Math.round(w);ins.h=Math.round(h)}
 function clamp(o){o.x=Math.max(8,Math.min(W-o.w-8,o.x));o.y=Math.max(8,Math.min(H-o.h-8,o.y))}
@@ -481,24 +496,30 @@ var h=half(P).concat(half(P.slice().reverse()));return h.map(function(p,i){retur
 function compose(){if(!base||!zoom)return;var cv=$('phCv'),g=cv.getContext('2d'),c=color(),lw=Math.max(3,W/420);cv.width=W;cv.height=H;g.drawImage(base,0,0);
 g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';lines(sm,ins).forEach(function(e){g.beginPath();g.moveTo(e[0][0],e[0][1]);g.lineTo(e[1][0],e[1][1]);g.stroke()});
 g.strokeRect(sm.x,sm.y,sm.w,sm.h);g.drawImage(zoom,ins.x,ins.y,ins.w,ins.h);g.strokeRect(ins.x,ins.y,ins.w,ins.h);
+if($('phMid').checked)midMark(g);
+flags.forEach(function(q){var b=fbox(q);if(flagImg[q.k]){g.drawImage(flagImg[q.k],b.x,b.y,b.w,b.h);g.lineWidth=W/1000;g.strokeStyle='#000';g.strokeRect(b.x,b.y,b.w,b.h)}});
 var f=Math.round(W/110);g.font=f+'px Inter,Arial,sans-serif';var at=$('phBase').value==='google'?'Google · '+(gCredit||'Imagery © Google'):$('phBase').value==='mt'?'© MapTiler © OpenStreetMap':'Imagery © Esri';outline(g,at,W-g.measureText(at).width-8,H-8,'#fff',3);
 if($('phWm').checked){g.font='700 '+wm.f+'px Inter,Arial,sans-serif';WM.forEach(function(t,i){outline(g,t,wm.x,wm.y+wm.f*(1+i*1.2),c,wm.f/6)})}}
-async function refresh(all){var id=++seq;$('phMsg').textContent='Rendering…';$('phSave').disabled=true;
-try{var b=all?await render(big,W,H):base;insSize();var z=await render(small,ins.w,ins.h);if(id!==seq)return;base=b;zoom=z;clamp(ins);compose();$('phSave').disabled=false;$('phMsg').textContent='Drag the zoom box or the watermark to move them.'}
+async function refresh(all){var id=++seq;$('phMsg').textContent='Rendering…';$('phSave').disabled=$('phCopy').disabled=true;
+try{var b=all?await render(big,W,H):base;insSize();var z=await render(small,ins.w,ins.h);if(id!==seq)return;base=b;zoom=z;clamp(ins);compose();$('phSave').disabled=$('phCopy').disabled=false;$('phMsg').textContent='Drag the zoom box or the watermark to move them.'}
 catch(e){if(id===seq){base=zoom=null;$('phCv').width=0;$('phMsg').textContent=e.message}}}
-async function open(){step=0;$('phBase').value=curK==='google'?'google':curK==='maptiler'?'mt':curK==='esriSat'?'sat':'hybrid';map.dragging.enable();mc.classList.remove('drawing');$('phBar').style.display='none';$('phView').style.display='flex';base=zoom=null;$('phCv').width=0;
+async function open(){step=0;$('phBase').value=curK==='google'?'google':curK==='maptiler'?'mt':curK==='esriSat'?'sat':'hybrid';map.dragging.enable();mc.classList.remove('drawing');$('phBar').style.display='none';$('phView').style.display='flex';base=zoom=null;flags=[];setTool(null);$('phCv').width=0;
 var p=proj(big),a=p.w/p.h;W=a>=1?1920:Math.round(1920*a);H=a>=1?Math.round(1920/a):1920;var q=proj(small),k=W/p.w;sm={x:(q.x-p.x)*k,y:(q.y-p.y)*k,w:q.w*k,h:q.h*k};
 if(document.fonts)await document.fonts.load('700 30px Inter').catch(noop);insSize();wmSize();auto();refresh(true)}
 $('phCol').onchange=function(){if(smallR)smallR.setStyle({color:color()});compose()};
-$('phBase').onchange=function(){refresh(true)};$('phWm').onchange=compose;
+$('phBase').onchange=function(){refresh(true)};$('phWm').onchange=$('phMid').onchange=compose;
 $('phSize').oninput=function(){if(!zoom)return;insSize();clamp(ins);compose()};$('phSize').onchange=function(){refresh(false)};
 $('phAuto').onclick=function(){auto();compose()};
 var held=null,cv=$('phCv');
 function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
-cv.onpointerdown=function(e){var p=pos(e),hit=function(o){return p[0]>=o.x&&p[0]<=o.x+o.w&&p[1]>=o.y&&p[1]<=o.y+o.h},o=$('phWm').checked&&hit(wm)?wm:hit(ins)?ins:null;if(!o)return;held={o:o,x:p[0]-o.x,y:p[1]-o.y};cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=function(e){if(!held)return;var p=pos(e);held.o.x=p[0]-held.x;held.o.y=p[1]-held.y;clamp(held.o);compose()};
+cv.onpointerdown=function(e){if(!base||!zoom)return;var p=pos(e),hit=function(o){return p[0]>=o.x&&p[0]<=o.x+o.w&&p[1]>=o.y&&p[1]<=o.y+o.h},fl=flags.slice().reverse().find(function(f){return hit(fbox(f))});
+if(tool==='x'){if(fl){flags.splice(flags.indexOf(fl),1);compose()}return}
+if(!fl&&tool){fl={k:tool};fset(fl,p[0],p[1]);flags.push(fl);compose()}
+if(fl){var b=fbox(fl);held={f:fl,x:p[0]-(b.x+b.w/2),y:p[1]-(b.y+b.h)}}else{var o=$('phWm').checked&&hit(wm)?wm:hit(ins)?ins:null;if(!o)return;held={o:o,x:p[0]-o.x,y:p[1]-o.y}}cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=function(e){if(!held)return;var p=pos(e);if(held.f)fset(held.f,p[0]-held.x,p[1]-held.y);else{held.o.x=p[0]-held.x;held.o.y=p[1]-held.y;clamp(held.o)}compose()};
 cv.onpointerup=cv.onpointercancel=function(){held=null};
-$('phSave').onclick=function(){cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='polrad-post-'+Date.now()+'.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)},'image/png')};
+function out(copy){if(!base||!zoom)return;output(new Promise(function(ok){cv.toBlob(ok,'image/png')}),copy,'polrad-post-'+Date.now()+'.png').then(function(){$('phMsg').textContent=copy?'Copied. Paste it into your post.':'Saved.'}).catch(function(e){$('phMsg').textContent=e.message})}
+$('phSave').onclick=function(){out(false)};$('phCopy').onclick=function(){out(true)};
 })();
 </script>
 </body></html>
