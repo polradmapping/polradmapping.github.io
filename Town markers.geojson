@@ -3500,7 +3500,7 @@
       "type": "Feature",
       "properties": {
         "name": "Dachne",
-        "color": "gray",
+        "color": "red",
         "shape": "circle"
       },
       "geometry": {
@@ -6815,7 +6815,7 @@
       "type": "Feature",
       "properties": {
         "name": "Zelenyi Kut",
-        "color": "gray",
+        "color": "red",
         "shape": "circle"
       },
       "geometry": {
@@ -6830,7 +6830,7 @@
       "type": "Feature",
       "properties": {
         "name": "Novoukrainka",
-        "color": "gray",
+        "color": "red",
         "shape": "circle"
       },
       "geometry": {

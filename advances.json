@@ -5821,5 +5821,38 @@
       "ru": 26577.445755873363,
       "ua": 22780.586973376816
     }
+  },
+  {
+    "id": "adv-1797627527978",
+    "date": "2026-12-18",
+    "time": "21:58:47",
+    "text_en": "Ukrainian attempts to re-enter Bahatyr from the north have failed; Russians recaptured Zelenyi Kut, Novoukrainka and Dachne",
+    "text_ru": "Попытки ВСУ зайти в Богатырь с севера провалились; ВС РФ восстановили контроль над Зеленым Кутом, Новоукраинкой и Дачным",
+    "text": "Ukrainian attempts to re-enter Bahatyr from the north have failed; Russians recaptured Zelenyi Kut, Novoukrainka and Dachne",
+    "side": "ru",
+    "advanceType": "normal",
+    "areaChange": 10.11,
+    "areaEffects": [
+      {
+        "side": "ru",
+        "value": 10.11
+      }
+    ],
+    "areaDisplay": "+10.11 km²",
+    "areaColor": "red",
+    "focus": {
+      "south": 48.003706184284226,
+      "west": 36.773300170898445,
+      "north": 48.077849563124104,
+      "east": 36.94427490234376
+    },
+    "polygonFids": [
+      "p-1797627394809-lhgy8l82nf"
+    ],
+    "snapshot": "history/advances/adv-1797627527978.json",
+    "beforeAreas": {
+      "ru": 26577.445755873363,
+      "ua": 22780.586973376816
+    }
   }
 ]
