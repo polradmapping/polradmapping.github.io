@@ -5854,5 +5854,38 @@
       "ru": 26577.445755873363,
       "ua": 22780.586973376816
     }
+  },
+  {
+    "id": "adv-1797970634448",
+    "date": "2026-12-22",
+    "time": "21:17:14",
+    "text_en": "Russians have taken parts of the photovoltaic power station in the vicinty of Stepnohirsk",
+    "text_ru": "ВС РФ заняли часть фотоэлектрической станции в районе Степногорска",
+    "text": "Russians have taken parts of the photovoltaic power station in the vicinty of Stepnohirsk",
+    "side": "ru",
+    "advanceType": "normal",
+    "areaChange": 23.43,
+    "areaEffects": [
+      {
+        "side": "ru",
+        "value": 23.43
+      }
+    ],
+    "areaDisplay": "+23.43 km²",
+    "areaColor": "red",
+    "focus": {
+      "south": 47.53366084905682,
+      "west": 35.34851074218751,
+      "north": 47.61264397257419,
+      "east": 35.50231933593751
+    },
+    "polygonFids": [
+      "p-1797970305854-jmc0jjrcgvq"
+    ],
+    "snapshot": "history/advances/adv-1797970634448.json",
+    "beforeAreas": {
+      "ru": 26577.445755873363,
+      "ua": 22780.586973376816
+    }
   }
 ]

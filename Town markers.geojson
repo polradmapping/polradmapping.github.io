@@ -2990,7 +2990,7 @@
       "type": "Feature",
       "properties": {
         "name": "Novomykolaivka",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -3005,7 +3005,7 @@
       "type": "Feature",
       "properties": {
         "name": "Krasnyi Kut",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -3020,7 +3020,7 @@
       "type": "Feature",
       "properties": {
         "name": "Toretske",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -3035,7 +3035,7 @@
       "type": "Feature",
       "properties": {
         "name": "Torske",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -3050,7 +3050,7 @@
       "type": "Feature",
       "properties": {
         "name": "Priyut",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -3065,7 +3065,7 @@
       "type": "Feature",
       "properties": {
         "name": "Pavlivka",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -3080,7 +3080,7 @@
       "type": "Feature",
       "properties": {
         "name": "Novopavlivka",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -3110,7 +3110,7 @@
       "type": "Feature",
       "properties": {
         "name": "Sofiivka",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -3125,7 +3125,7 @@
       "type": "Feature",
       "properties": {
         "name": "Petrivka",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -3140,7 +3140,7 @@
       "type": "Feature",
       "properties": {
         "name": "Raiske",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -5195,7 +5195,7 @@
       "type": "Feature",
       "properties": {
         "name": "Novofedorivka",
-        "color": "blue",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -7243,6 +7243,21 @@
         "coordinates": [
           35.05462646484376,
           48.480204398955145
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Nadiya",
+        "color": "gray",
+        "shape": "circle"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.997790336608894,
+          48.42302083085653
         ]
       }
     }
