@@ -605,7 +605,7 @@
       "type": "Feature",
       "properties": {
         "name": "Vesele",
-        "color": "gray",
+        "color": "blue",
         "shape": "circle"
       },
       "geometry": {
@@ -620,7 +620,7 @@
       "type": "Feature",
       "properties": {
         "name": "Hruzke",
-        "color": "gray",
+        "color": "blue",
         "shape": "circle"
       },
       "geometry": {
@@ -2255,7 +2255,7 @@
       "type": "Feature",
       "properties": {
         "name": "Kolisnykivka",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -5015,7 +5015,7 @@
       "type": "Feature",
       "properties": {
         "name": "Yunakivka",
-        "color": "blue",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {

@@ -5887,5 +5887,38 @@
       "ru": 26577.445755873363,
       "ua": 22780.586973376816
     }
+  },
+  {
+    "id": "adv-1798046873538",
+    "date": "2026-12-23",
+    "time": "18:27:53",
+    "text_en": "Russians have once again established clear positions in Yunakivka",
+    "text_ru": "ВС РФ снова заняли стабильные позиции в Юнаковке",
+    "text": "Russians have once again established clear positions in Yunakivka",
+    "side": "ru",
+    "advanceType": "normal",
+    "areaChange": 8.58,
+    "areaEffects": [
+      {
+        "side": "ru",
+        "value": 8.58
+      }
+    ],
+    "areaDisplay": "+8.58 km²",
+    "areaColor": "red",
+    "focus": {
+      "south": 51.10061155343399,
+      "west": 34.96295928955079,
+      "north": 51.16492072951839,
+      "east": 35.12243270874024
+    },
+    "polygonFids": [
+      "p-1798046688915-n3dim297n8o"
+    ],
+    "snapshot": "history/advances/adv-1798046873538.json",
+    "beforeAreas": {
+      "ru": 26577.445755873363,
+      "ua": 22780.586973376816
+    }
   }
 ]
