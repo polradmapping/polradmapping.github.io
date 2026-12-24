@@ -5920,5 +5920,38 @@
       "ru": 26577.445755873363,
       "ua": 22780.586973376816
     }
+  },
+  {
+    "id": "adv-1798132092363",
+    "date": "2026-12-24",
+    "time": "18:08:12",
+    "text_en": "Russians have advanced in Mala Tokmachka and in its vicinty",
+    "text_ru": "ВС РФ продвинулись в Малой Токмачке и оркужении",
+    "text": "Russians have advanced in Mala Tokmachka and in its vicinty",
+    "side": "ru",
+    "advanceType": "normal",
+    "areaChange": 3.15,
+    "areaEffects": [
+      {
+        "side": "ru",
+        "value": 3.15
+      }
+    ],
+    "areaDisplay": "+3.15 km²",
+    "areaColor": "red",
+    "focus": {
+      "south": 47.50131523378352,
+      "west": 35.8150863647461,
+      "north": 47.56123740692762,
+      "east": 36.01043701171876
+    },
+    "polygonFids": [
+      "p-1798128983678-w4mixkolkyr"
+    ],
+    "snapshot": "history/advances/adv-1798132092363.json",
+    "beforeAreas": {
+      "ru": 26577.445755873363,
+      "ua": 22780.586973376816
+    }
   }
 ]
