@@ -5953,5 +5953,38 @@
       "ru": 26577.445755873363,
       "ua": 22780.586973376816
     }
+  },
+  {
+    "id": "adv-1798810554452",
+    "date": "2027-01-01",
+    "time": "14:35:54",
+    "text_en": "Russians have secured positions in Mala Shapkivka",
+    "text_ru": "ВС РФ заняли позиции в Малой Шапковке",
+    "text": "Russians have secured positions in Mala Shapkivka",
+    "side": "ru",
+    "advanceType": "normal",
+    "areaChange": 1.98,
+    "areaEffects": [
+      {
+        "side": "ru",
+        "value": 1.98
+      }
+    ],
+    "areaDisplay": "+1.98 km²",
+    "areaColor": "red",
+    "focus": {
+      "south": 49.76485651326669,
+      "west": 37.52423286437989,
+      "north": 49.79517286081669,
+      "east": 37.604742050170906
+    },
+    "polygonFids": [
+      "p-1798810479936-1rex2t6vkqq"
+    ],
+    "snapshot": "history/advances/adv-1798810554452.json",
+    "beforeAreas": {
+      "ru": 26577.445755873363,
+      "ua": 22780.586973376816
+    }
   }
 ]

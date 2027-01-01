@@ -1955,7 +1955,7 @@
       "type": "Feature",
       "properties": {
         "name": "Dovzhanka",
-        "color": "red",
+        "color": "gray",
         "shape": "circle"
       },
       "geometry": {
@@ -7258,6 +7258,21 @@
         "coordinates": [
           36.997790336608894,
           48.42302083085653
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Mala Shapkivka",
+        "color": "gray",
+        "shape": "circle"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          37.55538940429688,
+          49.7860300737943
         ]
       }
     }
