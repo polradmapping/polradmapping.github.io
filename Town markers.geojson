@@ -7265,7 +7265,7 @@
       "type": "Feature",
       "properties": {
         "name": "Mala Shapkivka",
-        "color": "gray",
+        "color": "red",
         "shape": "circle"
       },
       "geometry": {
@@ -7273,6 +7273,36 @@
         "coordinates": [
           37.55538940429688,
           49.7860300737943
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dvorichna",
+        "color": "gray",
+        "shape": "circle"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          37.67761230468751,
+          49.857021376155
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Monachynivka",
+        "color": "red",
+        "shape": "circle"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          37.52706527709962,
+          49.81960056694583
         ]
       }
     }

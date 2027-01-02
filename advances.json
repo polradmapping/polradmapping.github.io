@@ -5986,5 +5986,31 @@
       "ru": 26577.445755873363,
       "ua": 22780.586973376816
     }
+  },
+  {
+    "id": "adv-1798892889159",
+    "date": "2027-01-02",
+    "time": "13:28:09",
+    "text_en": "Monachynivka, Mala Shapkivka are under Russian control",
+    "text_ru": "Моначиновка и Малая Шапковка под контролем ВС РФ",
+    "text": "Monachynivka, Mala Shapkivka are under Russian control",
+    "side": "ru",
+    "advanceType": "normal",
+    "areaChange": 0,
+    "areaEffects": [],
+    "areaDisplay": "",
+    "areaColor": "red",
+    "focus": {
+      "south": 49.77051109181828,
+      "west": 37.45428085327149,
+      "north": 49.84340709620261,
+      "east": 37.62989044189454
+    },
+    "polygonFids": [],
+    "snapshot": "history/advances/adv-1798892889159.json",
+    "beforeAreas": {
+      "ru": 26577.445755873363,
+      "ua": 22780.586973376816
+    }
   }
 ]
